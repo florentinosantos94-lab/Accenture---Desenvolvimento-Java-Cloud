@@ -1,0 +1,134 @@
+Projeto: Microsserviços com Docker na AWS
+Descrição do Projeto
+Este projeto visa criar uma aplicação baseada em microsserviços utilizando Docker como containerizador. A aplicação será dividida em vários serviços, incluindo um serviço de usuários, um serviço de produtos e um serviço de pedidos, que se comunicarão entre si. O projeto será implantado na AWS usando o Elastic Container Service (ECS).
+
+Etapas do Projeto
+1. Planejamento e Design
+Identificar os Serviços:
+Serviço de Usuários: Gerencia o cadastro e autenticação de usuários.
+Serviço de Produtos: Gerencia informações sobre os produtos disponíveis.
+Serviço de Pedidos: Processa os pedidos feitos pelos usuários.
+2. Configuração do Ambiente de Desenvolvimento
+Requisitos:
+Docker instalado
+Conta na AWS
+AWS CLI configurado
+Acesso ao Docker Hub (opcional para publicá-los)
+3. Estrutura do Projeto
+plaintext
+microsservicos/
+│
+├── user-service/
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   ├── app.py
+│   └── src/
+│       └── user_routes.py
+│
+├── product-service/
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   ├── app.py
+│   └── src/
+│       └── product_routes.py
+│
+├── order-service/
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   ├── app.py
+│   └── src/
+│       └── order_routes.py
+│
+├── docker-compose.yml
+└── README.md
+
+4. Implementação dos Microsserviços
+4.1. Serviço de Usuários - user-service/app.py
+python
+
+Ver todos
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+users = []
+
+@app.route('/users', methods=['POST'])
+def create_user():
+    user_data = request.get_json()
+    users.append(user_data)
+    return jsonify(user_data), 201
+
+@app.route('/users', methods=['GET'])
+def get_users():
+    return jsonify(users)
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
+
+Executar
+
+4.2. user-service/Dockerfile
+dockerfile
+FROM python:3.8
+
+WORKDIR /app
+COPY requirements.txt ./
+RUN pip install -r requirements.txt
+COPY . .
+
+CMD ["python", "app.py"]
+
+4.3. user-service/requirements.txt
+Flask==2.0.1
+
+Repita o processo para product-service e order-service, alterando app.py e requirements.txt conforme necessário.
+
+5. Configuração do Docker Compose
+docker-compose.yml
+yaml
+version: '3.8'
+services:
+  user-service:
+    build: ./user-service
+    ports:
+      - "5001:5000"
+
+  product-service:
+    build: ./product-service
+    ports:
+      - "5002:5000"
+
+  order-service:
+    build: ./order-service
+    ports:
+      - "5003:5000"
+
+6. Testando Localmente
+Navegue até o diretório do projeto e execute:
+bash
+docker-compose up --build
+
+Teste os serviços acessando:
+
+Usuários: http://localhost:5001/users
+Produtos: http://localhost:5002/products
+Pedidos: http://localhost:5003/orders
+7. Implantação na AWS
+7.1. Criar uma Imagem Docker
+Construa a imagem e faça login no Docker Hub (opcional):
+bash
+docker-compose build
+docker tag user-service yourdockerhubusername/user-service
+docker push yourdockerhubusername/user-service
+
+7.2. Usar o Amazon ECS
+Acesse o console do Amazon ECS e crie um novo Cluster.
+Crie uma nova tarefa para cada microsserviço e configure a imagem Docker que você enviou para o Docker Hub.
+Defina as portas e as definições de rede (usando o modo de rede "bridge" ou "awsvpc").
+8. Segurança e Monitoramento
+Utilize o AWS IAM para gerenciar permissões.
+Integre o Amazon CloudWatch para monitoramento e logs.
+9. Documentação
+Adicione um README.md com detalhes sobre como configurar, rodar e implantar o projeto, incluindo exemplos de API.
+
